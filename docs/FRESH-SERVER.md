@@ -64,6 +64,14 @@ bash deploy/bootstrap.sh /root/whale-ops/install.local.json
 
 然后 `systemctl restart dsh`，用主人私信一句普通问候验收：核对实际回执、收件人、引用和发送次数。**不要往真实群灌测试消息。**
 
+## 离线迁移后的验收
+
+切换前核对角色记忆卡和收件箱的**最新记录时间**。离线包更新时间只代表文件重新打包，配置更新和聊天记忆更新可能发生在不同日期。需要补迁时，从旧机只读导出，在新机保留已经写入的记录并去重合并。保留一份合并前的私密备份，更新离线归档和 SHA-256 清单。记忆、聊天流水和登录凭据均保存在仓库之外。
+
+- **QQ 图片**：运行源的 `whale-native-images/node_modules` 可能是符号链接。制作离线包时要同时带上链接目标的 Linux 原生依赖，或在归档中用实际的依赖目录替代链接。依赖版本和平台包以 `whale-native-images/package-lock.json` 为准。先在目标机确认 `sharp` 能加载，再用合成图片跑 `whale-compat/model-image.mjs` 的 `chatImagePreview`，确认输出是可解码的预览。最后用一张真实 QQ 图片验收发送到识别的全链路。
+- **戳一戳**：核对 `whale-ws` 单元使用的 Python 能导入 `websocket`。服务稳定运行且与 OneBot 的 WebSocket 已建立连接，才算通过这项检查。
+- **B 站**：在目标机运行 `node "$SURFCORE_ROOT/plugins/surfcore/tools/bili.mjs" deps --json`。它会调用 B 站接口确认登录态，并检查视频抽帧依赖和数据目录。输出含账户信息，只在本机查看。再查当前 DSH 进程是否已启动评论监听和直播监看。读通接口与监看启动可以分别验收，实发评论、动态或弹幕需要另行验证。
+
 ## SnowLuma 容器（2026-11-10 起：下架后只能离线装）
 
 上游镜像已经下架/私有化，匿名拉取实测 `401 UNAUTHORIZED`，`docker pull motricseven7/snowluma:latest` 在新机上**必然失败**。能用的只有旧机导出的镜像存档：
